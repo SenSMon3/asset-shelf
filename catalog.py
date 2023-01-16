@@ -125,3 +125,34 @@ def scan(root, home, progress=lambda *args: None, cancelled=lambda: False):
     db.commit()
     db.close()
     return rows, fresh, skipped
+
+
+def matches(rows):
+    # Seven bands guarantee a shared band for hashes differing in at most six bits.
+    buckets = {}
+    exact = {}
+    found = {}
+
+    def pair(a, b, reason):
+        found.setdefault(a["path"], {})[b["path"]] = reason
+        found.setdefault(b["path"], {})[a["path"]] = reason
+
+    for row in rows:
+        if row["digest"] in exact:
+            first = exact[row["digest"]]
+            pair(first, row, "完全相同")
+            continue
+        exact[row["digest"]] = row
+        n = int(row["ph"], 16)
+        seen = set()
+        for i in range(7):
+            key = i, (n >> (9 * i)) & (1023 if i == 6 else 511)
+            bucket = buckets.setdefault(key, [])
+            for other in bucket:
+                if other["path"] in seen:
+                    continue
+                seen.add(other["path"])
+                if (n ^ int(other["ph"], 16)).bit_count() <= 6:
+                    pair(row, other, "画面相似")
+            bucket.append(row)
+    return found
