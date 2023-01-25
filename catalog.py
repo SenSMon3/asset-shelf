@@ -156,3 +156,10 @@ def matches(rows):
                     pair(row, other, "画面相似")
             bucket.append(row)
     return found
+
+
+def save_note(home, path, fav, tags):
+    db = connect(home)
+    with db:
+        db.execute("UPDATE files SET fav=?,tags=? WHERE path=?", (fav, tags, path))
+    db.close()
