@@ -64,3 +64,15 @@ class Worker(QThread):
             self.pairs = matches(self.rows)
         except Exception as e:
             self.error = str(e)
+
+
+def column(layout, name, width, pad):
+    w = QFrame()
+    w.setObjectName(name)
+    layout.addWidget(w)
+    if width:
+        w.setFixedWidth(width)
+    v = QVBoxLayout(w)
+    v.setContentsMargins(pad, pad, pad, pad)
+    v.setSpacing(12)
+    return v
