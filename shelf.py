@@ -76,3 +76,12 @@ def column(layout, name, width, pad):
     v.setContentsMargins(pad, pad, pad, pad)
     v.setSpacing(12)
     return v
+
+
+def label(layout, value, role=""):
+    obj = QLabel(value)
+    obj.setObjectName(role)
+    obj.setWordWrap(True)
+    obj.setTextFormat(Qt.PlainText)
+    layout.addWidget(obj)
+    return obj
