@@ -85,3 +85,11 @@ def label(layout, value, role=""):
     obj.setTextFormat(Qt.PlainText)
     layout.addWidget(obj)
     return obj
+
+
+def button(layout, text, func, role=""):
+    obj = QPushButton(text)
+    obj.setObjectName(role)
+    obj.clicked.connect(func)
+    layout.addWidget(obj)
+    return obj
