@@ -93,3 +93,95 @@ def button(layout, text, func, role=""):
     obj.clicked.connect(func)
     layout.addWidget(obj)
     return obj
+
+
+class Shelf(QWidget):
+    def __init__(self, root, home, shot=None):
+        super().__init__()
+        self.setWindowTitle("Asset Shelf")
+        self.resize(1360, 834)
+        self.setMinimumSize(940, 695)
+        self.home = home
+        self.shot = shot
+        self.mode = 0
+        self.rows = []
+        self.pairs = {}
+        self.root = root
+        self.ready = False
+        self.setStyleSheet(style)
+        main = QHBoxLayout(self)
+        main.setContentsMargins(0, 0, 0, 0)
+        main.setSpacing(0)
+        left = column(main, "rail", 188, 17)
+        left.addSpacing(6)
+        label(left, "Asset Shelf", "brand")
+        label(left, "本地素材库     /     01", "hint")
+        left.addSpacing(19)
+        self.tabs = [
+            button(left, name, lambda _, j=j: self.switch(j))
+            for j, name in enumerate(["全部图片", "重复与相似", "我的收藏"])
+        ]
+        for b in self.tabs:
+            b.setCheckable(True)
+        left.addSpacing(25)
+        label(left, "筛选条件", "hint")
+        self.fmt, self.shape, self.widths, self.weight = [QComboBox() for _ in range(4)]
+        for box, options in [
+            (self.fmt, ["全部格式"]),
+            (self.shape, ["全部比例", "横图", "竖图", "正方形"]),
+            (self.widths, ["任意宽度", "宽度 ≥ 720", "宽度 ≥ 960", "宽度 ≥ 1920"]),
+            (self.weight, ["任意大小", "小于 1 MB", "至少 1 MB"]),
+        ]:
+            box.addItems(options)
+            left.addWidget(box)
+            box.currentIndexChanged.connect(self.refresh)
+        left.addStretch()
+        label(left, "原图只读 · 本地索引", "hint")
+        self.again = button(left, "重新扫描", lambda: self.load(self.root))
+        center = column(main, "middle", 0, 21)
+        top = QHBoxLayout()
+        center.addLayout(top)
+        self.title = label(top, "全部图片", "title")
+        top.addStretch()
+        self.openbtn = button(top, "＋  打开文件夹", self.choose, "primary")
+        self.query = QLineEdit()
+        self.query.setPlaceholderText("搜索文件名、子目录或标签     ·     支持多选导出")
+        self.query.textChanged.connect(self.refresh)
+        center.addWidget(self.query)
+        self.status = label(center, "正在读取…", "hint")
+        self.grid = QListWidget()
+        self.grid.setViewMode(QListView.IconMode)
+        self.grid.setResizeMode(QListView.Adjust)
+        self.grid.setMovement(QListView.Static)
+        self.grid.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.grid.setSpacing(6)
+        self.grid.setIconSize(QSize(184, 115))
+        self.grid.currentItemChanged.connect(self.details)
+        self.grid.itemDoubleClicked.connect(self.open_item)
+        center.addWidget(self.grid, 1)
+        self.bottom = label(center, "", "hint")
+        right = column(main, "right", 274, 19)
+        label(right, "图片详情", "title")
+        self.hero = label(right, "")
+        self.hero.setFixedSize(236, 151)
+        self.hero.setAlignment(Qt.AlignCenter)
+        self.name = label(right, "")
+        self.meta = label(right, "", "hint")
+        self.favorite = button(right, "☆  收藏", self.fav)
+        self.favorite.setCheckable(True)
+        self.tags = QLineEdit()
+        self.tags.setPlaceholderText("添加标签，按回车保存")
+        self.tags.returnPressed.connect(self.persist)
+        right.addWidget(self.tags)
+        self.exif = button(right, "查看图片元数据", self.metadata)
+        right.addSpacing(8)
+        self.related = label(right, "", "hint")
+        self.pairpic = label(right, "")
+        self.pairpic.setFixedHeight(72)
+        links = QHBoxLayout()
+        right.addLayout(links)
+        self.compare_button = button(links, "并排看", self.compare)
+        self.jump = button(links, "查看关联图片", self.neighbor)
+        right.addStretch()
+        self.exportbtn = button(right, "导出所选副本", self.export, "primary")
+        self.load(root)
