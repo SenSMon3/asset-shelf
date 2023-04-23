@@ -185,3 +185,8 @@ class Shelf(QWidget):
         right.addStretch()
         self.exportbtn = button(right, "导出所选副本", self.export, "primary")
         self.load(root)
+
+    def choose(self):
+        name = QFileDialog.getExistingDirectory(self, "打开图片文件夹", str(self.root))
+        if name:
+            self.load(Path(name))
