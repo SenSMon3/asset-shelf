@@ -190,3 +190,12 @@ class Shelf(QWidget):
         name = QFileDialog.getExistingDirectory(self, "打开图片文件夹", str(self.root))
         if name:
             self.load(Path(name))
+
+    def load(self, root):
+        self.openbtn.setEnabled(False)
+        self.again.setEnabled(False)
+        self.status.setText("正在读取…")
+        self.worker = Worker(root, self.home)
+        self.worker.tick.connect(lambda n: self.status.setText(f"扫描中 · {n} 张"))
+        self.worker.finished.connect(self.loaded)
+        self.worker.start()
