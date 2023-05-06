@@ -199,3 +199,12 @@ class Shelf(QWidget):
         self.worker.tick.connect(lambda n: self.status.setText(f"扫描中 · {n} 张"))
         self.worker.finished.connect(self.loaded)
         self.worker.start()
+
+    def closeEvent(self, event):
+        if self.worker.isRunning():
+            self.worker.requestInterruption()
+            self.status.setText("扫描结束后关闭…")
+            self.worker.finished.connect(self.close)
+            event.ignore()
+        else:
+            super().closeEvent(event)
