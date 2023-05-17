@@ -208,3 +208,35 @@ class Shelf(QWidget):
             event.ignore()
         else:
             super().closeEvent(event)
+
+    def loaded(self):
+        t = self.worker
+        self.openbtn.setEnabled(True)
+        self.again.setEnabled(True)
+        if t.error:
+            self.status.setText(t.error)
+            if self.shot:
+                print(t.error)
+                QApplication.exit(1)
+            return
+        self.root = t.root
+        self.rows = t.rows
+        self.pairs = t.pairs
+        self.index = {r["path"]: r for r in t.rows}
+        self.fmt.blockSignals(True)
+        self.fmt.clear()
+        self.fmt.addItems(
+            ["全部格式"] + sorted({Path(r["path"]).suffix[1:].upper() for r in t.rows})
+        )
+        self.fmt.blockSignals(False)
+        for f in [self.shape, self.weight, self.widths]:
+            f.setCurrentIndex(0)
+        self.query.clear()
+        self.bottom.setText(
+            f"新建索引 {t.fresh} 张    ·    复用缓存 {len(t.rows) - t.fresh} 张    ·    跳过 {len(t.errors)} 项    /    双击查看原图"
+        )
+        self.bottom.setToolTip("\n".join(t.errors[:20]))
+        self.switch(0)
+        self.ready = True
+        if self.shot:
+            QTimer.singleShot(350, self.capture)
