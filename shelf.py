@@ -240,3 +240,10 @@ class Shelf(QWidget):
         self.ready = True
         if self.shot:
             QTimer.singleShot(350, self.capture)
+
+    def capture(self):
+        if not self.grab().save(str(self.shot)):
+            QApplication.exit(1)
+            return
+        print(self.status.text(), self.bottom.text())
+        QApplication.quit()
