@@ -247,3 +247,9 @@ class Shelf(QWidget):
             return
         print(self.status.text(), self.bottom.text())
         QApplication.quit()
+
+    def switch(self, j):
+        self.mode = j
+        for i, b in enumerate(self.tabs):
+            b.setChecked(i == j)
+        self.refresh()
