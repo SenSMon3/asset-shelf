@@ -253,3 +253,25 @@ class Shelf(QWidget):
         for i, b in enumerate(self.tabs):
             b.setChecked(i == j)
         self.refresh()
+
+    def accepts(self, r):
+        p = Path(r["path"])
+        w, h = r["w"], r["h"]
+        return (
+            (
+                not self.mode
+                or (self.mode == 1 and r["path"] in self.pairs)
+                or (self.mode == 2 and r["fav"])
+            )
+            and (
+                not self.fmt.currentIndex()
+                or p.suffix[1:].upper() == self.fmt.currentText()
+            )
+            and [True, w > h, w < h, w == h][self.shape.currentIndex()]
+            and w >= [0, 720, 960, 1920][self.widths.currentIndex()]
+            and [True, r["size"] < 1048576, r["size"] >= 1048576][
+                self.weight.currentIndex()
+            ]
+            and self.query.text().casefold()
+            in (str(p.relative_to(self.root)) + " " + r["tags"]).casefold()
+        )
