@@ -275,3 +275,6 @@ class Shelf(QWidget):
             and self.query.text().casefold()
             in (str(p.relative_to(self.root)) + " " + r["tags"]).casefold()
         )
+
+    def thumb(self, r):
+        return str(self.home / (r["digest"] + ".jpg"))
