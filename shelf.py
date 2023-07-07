@@ -278,3 +278,31 @@ class Shelf(QWidget):
 
     def thumb(self, r):
         return str(self.home / (r["digest"] + ".jpg"))
+
+    def refresh(self, *args):
+        self.grid.clear()
+        for b, name, n in zip(
+            self.tabs,
+            ["全部图片", "重复与相似", "我的收藏"],
+            [len(self.rows), len(self.pairs), sum(r["fav"] for r in self.rows)],
+        ):
+            b.setText(f"{name}     {n}")
+        self.title.setText(["全部图片", "重复与相似", "我的收藏"][self.mode])
+        for r in self.rows:
+            if not self.accepts(r):
+                continue
+            p = Path(r["path"])
+            icon = QIcon(self.thumb(r))
+            icon.addFile(self.thumb(r), QSize(), QIcon.Selected)
+            item = QListWidgetItem(icon, ("★ " if r["fav"] else "") + p.name)
+            item.setData(Qt.UserRole, r["path"])
+            item.setSizeHint(QSize(193, 155))
+            item.setToolTip(str(p))
+            self.grid.addItem(item)
+        self.status.setText(
+            f"{self.root.name}     /     {self.grid.count()} 张图片     ·     {len(self.pairs)} 张有重复或相似项"
+        )
+        if self.grid.count():
+            self.grid.setCurrentRow(0)
+        else:
+            self.details(None)
