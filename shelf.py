@@ -310,3 +310,47 @@ class Shelf(QWidget):
     def current(self):
         item = self.grid.currentItem()
         return self.index[item.data(Qt.UserRole)] if item else None
+
+    def details(self, item, *args):
+        for b in [self.favorite, self.tags, self.exif, self.exportbtn]:
+            b.setEnabled(bool(item))
+        for field in [
+            self.hero,
+            self.name,
+            self.meta,
+            self.tags,
+            self.related,
+            self.pairpic,
+        ]:
+            field.clear()
+        self.jump.hide()
+        self.compare_button.hide()
+        if not item:
+            self.name.setText("没有匹配的图片")
+            return
+        r = self.current()
+        p = Path(r["path"])
+        self.hero.setPixmap(
+            QPixmap(self.thumb(r)).scaled(
+                self.hero.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation
+            )
+        )
+        self.name.setText(p.name)
+        self.name.setToolTip(str(p))
+        self.meta.setText(
+            f"{r['w']} × {r['h']}     /     {p.suffix[1:].upper()}     /     {r['size'] / 1024:.1f} KB"
+        )
+        self.favorite.setChecked(bool(r["fav"]))
+        self.favorite.setText("★  已收藏" if r["fav"] else "☆  收藏")
+        self.tags.setText(r["tags"])
+        near = self.pairs.get(str(p), {})
+        if near:
+            other = next(iter(near))
+            self.related.setText(near[other] + "    /    " + Path(other).name)
+            self.pairpic.setPixmap(
+                QPixmap(self.thumb(self.index[other])).scaledToHeight(
+                    72, Qt.SmoothTransformation
+                )
+            )
+            self.jump.show()
+            self.compare_button.show()
