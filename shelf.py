@@ -306,3 +306,7 @@ class Shelf(QWidget):
             self.grid.setCurrentRow(0)
         else:
             self.details(None)
+
+    def current(self):
+        item = self.grid.currentItem()
+        return self.index[item.data(Qt.UserRole)] if item else None
