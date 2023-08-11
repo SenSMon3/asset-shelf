@@ -354,3 +354,65 @@ class Shelf(QWidget):
             )
             self.jump.show()
             self.compare_button.show()
+
+    def compare(self):
+        current = self.current()
+        if not current or not (pairs := self.pairs.get(current["path"])):
+            return
+        dialog = QDialog(self)
+        dialog.setWindowTitle("并排看")
+        dialog.setAttribute(Qt.WA_DeleteOnClose)
+        dialog.setModal(True)
+        layout = QVBoxLayout(dialog)
+        header = QHBoxLayout()
+        layout.addLayout(header)
+        relation = label(header, "", "title")
+        header.addStretch()
+        pick = QComboBox()
+        for path in sorted(pairs, key=lambda p: (pairs[p] != "完全相同", p)):
+            pick.addItem(str(Path(path).relative_to(self.root)), path)
+        header.addWidget(pick)
+        panels = QHBoxLayout()
+        layout.addLayout(panels)
+        area = self.screen().availableGeometry()
+        frame = QSize(
+            min(515, int(area.width() * 0.42)), min(340, int(area.height() * 0.57))
+        )
+
+        def panel():
+            group = QVBoxLayout()
+            panels.addLayout(group)
+            preview = label(group, "")
+            preview.setFixedSize(frame)
+            preview.setAlignment(Qt.AlignCenter)
+            filename = label(group, "")
+            filename.setFixedWidth(frame.width())
+            filename.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            details = label(group, "", "hint")
+
+            def display(row):
+                pixmap = QPixmap(self.thumb(row)).scaled(
+                    frame, Qt.KeepAspectRatio, Qt.SmoothTransformation
+                )
+                preview.setPixmap(pixmap)
+                filename.setText(str(Path(row["path"]).relative_to(self.root)))
+                details.setText(
+                    f"{row['w']} × {row['h']}    ·    {row['size'] / 1024:.1f} KB"
+                )
+
+            return display
+
+        panel()(current)
+        set_right = panel()
+
+        def update():
+            chosen = pick.currentData()
+            other = self.index[chosen]
+            set_right(other)
+            relation.setText(pairs[chosen])
+
+        pick.currentIndexChanged.connect(update)
+        update()
+        label(layout, "这里看的是缩略图。关掉这个窗口，双击文件可以看原图。", "hint")
+        self.comparison = dialog
+        dialog.show()
