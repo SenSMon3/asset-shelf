@@ -416,3 +416,17 @@ class Shelf(QWidget):
         label(layout, "这里看的是缩略图。关掉这个窗口，双击文件可以看原图。", "hint")
         self.comparison = dialog
         dialog.show()
+
+    def neighbor(self):
+        r = self.current()
+        pairs = self.pairs.get(r["path"], {})
+        if pairs:
+            key = next(iter(pairs))
+            self.switch(1)
+            for box in [self.shape, self.fmt, self.widths, self.weight]:
+                box.setCurrentIndex(0)
+            self.query.clear()
+            for i in range(self.grid.count()):
+                if self.grid.item(i).data(Qt.UserRole) == key:
+                    self.grid.setCurrentRow(i)
+                    break
