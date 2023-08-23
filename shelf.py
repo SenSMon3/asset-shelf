@@ -430,3 +430,12 @@ class Shelf(QWidget):
                 if self.grid.item(i).data(Qt.UserRole) == key:
                     self.grid.setCurrentRow(i)
                     break
+
+    def metadata(self):
+        QMessageBox.information(
+            self,
+            "图片元数据",
+            json.dumps(
+                json.loads(self.current()["meta"]), ensure_ascii=False, indent=2
+            ),
+        )
