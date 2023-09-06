@@ -439,3 +439,11 @@ class Shelf(QWidget):
                 json.loads(self.current()["meta"]), ensure_ascii=False, indent=2
             ),
         )
+
+    def persist(self):
+        r = self.current()
+        if not r:
+            return
+        r["tags"] = self.tags.text().strip()
+        save_note(self.home, r["path"], r["fav"], r["tags"])
+        self.bottom.setText("已保存到本地索引")
