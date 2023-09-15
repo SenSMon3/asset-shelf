@@ -447,3 +447,18 @@ class Shelf(QWidget):
         r["tags"] = self.tags.text().strip()
         save_note(self.home, r["path"], r["fav"], r["tags"])
         self.bottom.setText("已保存到本地索引")
+
+    def fav(self):
+        r = self.current()
+        r["fav"] = int(self.favorite.isChecked())
+        self.persist()
+        if self.mode == 2:
+            self.refresh()
+        else:
+            self.grid.currentItem().setText(
+                ("★ " if r["fav"] else "") + Path(r["path"]).name
+            )
+            self.favorite.setText("★  已收藏" if r["fav"] else "☆  收藏")
+            self.tabs[2].setText(
+                "我的收藏     " + str(sum(a["fav"] for a in self.rows))
+            )
