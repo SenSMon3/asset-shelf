@@ -483,3 +483,23 @@ class Shelf(QWidget):
             except OSError:
                 continue
         self.bottom.setText(f"导出 {count} 张，跳过 {len(items) - count} 张")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("root", type=Path, nargs="?", default=base / "examples")
+    ap.add_argument("--cache", type=Path, default=base / ".cache")
+    ap.add_argument("--shot", type=Path)
+    o = ap.parse_args()
+    if o.shot:
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    app = QApplication([])
+    app.setStyle("Fusion")
+    if o.shot:
+        from PySide6.QtGui import QFontDatabase
+
+        for family in ["msyh.ttc", "msyhbd.ttc", "segoeui.ttf", "segoeuib.ttf"]:
+            QFontDatabase.addApplicationFont("C:/Windows/Fonts/" + family)
+    window = Shelf(o.root.resolve(), o.cache.resolve(), o.shot)
+    window.show()
+    sys.exit(app.exec())
