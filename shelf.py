@@ -465,3 +465,21 @@ class Shelf(QWidget):
 
     def open_item(self, item):
         QDesktopServices.openUrl(QUrl.fromLocalFile(item.data(Qt.UserRole)))
+
+    def export(self):
+        items = self.grid.selectedItems()
+        if not items:
+            return
+        dest = QFileDialog.getExistingDirectory(self, "导出副本，重名文件将跳过")
+        if not dest:
+            return
+        count = 0
+        for item in items:
+            src = Path(item.data(Qt.UserRole))
+            try:
+                with src.open("rb") as a, (Path(dest) / src.name).open("xb") as b:
+                    shutil.copyfileobj(a, b)
+                count += 1
+            except OSError:
+                continue
+        self.bottom.setText(f"导出 {count} 张，跳过 {len(items) - count} 张")
