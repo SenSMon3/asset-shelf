@@ -462,3 +462,6 @@ class Shelf(QWidget):
             self.tabs[2].setText(
                 "我的收藏     " + str(sum(a["fav"] for a in self.rows))
             )
+
+    def open_item(self, item):
+        QDesktopServices.openUrl(QUrl.fromLocalFile(item.data(Qt.UserRole)))
