@@ -36,3 +36,46 @@ def test_incremental(tmp_path):
     Image.new("RGB", (25, 14)).save(path)
     assert scan(tmp_path, index)[0][0]["w"] == 25
     assert scan(tmp_path, index)[1] == 0
+
+
+def test_controls(tmp_path, monkeypatch):
+    app = QApplication.instance() or QApplication([])
+    window = Shelf(ROOT, tmp_path / "cache")
+    end = time.monotonic() + 15
+    while not window.ready and time.monotonic() < end:
+        app.processEvents()
+        time.sleep(0.01)
+    assert window.ready and window.grid.count() == 14
+    window.tabs[1].click()
+    assert window.grid.count() == 4
+    window.query.setText("tidepool")
+    window.compare_button.click()
+    assert window.comparison.isVisible()
+    from PySide6.QtWidgets import QLabel
+
+    details = " ".join(x.text() for x in window.comparison.findChildren(QLabel))
+    assert "画面相似" in details
+    assert "tidepool-small.jpg" in details and "tidepool.png" in details
+    window.comparison.close()
+    window.query.clear()
+    window.jump.click()
+    assert "copy" in window.name.text()
+    window.switch(0)
+    window.query.setText("ember")
+    assert window.grid.count() == 1
+    window.favorite.click()
+    window.tags.setText("夜景")
+    window.persist()
+    window.query.setText("夜景")
+    window.switch(2)
+    assert window.grid.count() == 1
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *a: str(tmp_path))
+    window.export()
+    dst = tmp_path / "ember.png"
+    assert dst.read_bytes() == (ROOT / dst.name).read_bytes()
+    dst.write_bytes(b"keep")
+    window.export()
+    assert dst.read_bytes() == b"keep"
+    window.widths.setCurrentIndex(3)
+    assert not window.grid.count()
+    window.close()
