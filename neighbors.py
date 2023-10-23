@@ -11,3 +11,7 @@ def fingerprint(text: str) -> int:
     if not isinstance(text, str) or not re.fullmatch("[0-9a-fA-F]{16}", text):
         raise ValueError("需要 16 位十六进制图像指纹")
     return int(text, 16)
+
+
+def distance(a: int, b: int) -> int:
+    return (a ^ b).bit_count()
