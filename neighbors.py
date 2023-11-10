@@ -28,3 +28,28 @@ class Node:
     value: int
     names: list[str] = field(default_factory=list)
     children: dict[int, Node] = field(default_factory=dict)
+
+
+class Index:
+    def __init__(self):
+        self.root = None
+        self.names = set()
+
+    def insert(self, path: str, ph: str) -> None:
+        val = fingerprint(ph)
+        if path in self.names:
+            raise ValueError(f"重复路径 {path}")
+        self.names.add(path)
+        current = self.root
+        if current is None:
+            self.root = Node(val, [path])
+            return
+        while True:
+            step = distance(val, current.value)
+            if step == 0:
+                current.names.append(path)
+                return
+            if step not in current.children:
+                current.children[step] = Node(val, [path])
+                return
+            current = current.children[step]
