@@ -21,3 +21,10 @@ def radius(number: int) -> int:
     if type(number) is not int or not 0 <= number <= 64:
         raise ValueError("距离应为 0 到 64 之间的整数")
     return number
+
+
+@dataclass
+class Node:
+    value: int
+    names: list[str] = field(default_factory=list)
+    children: dict[int, Node] = field(default_factory=dict)
