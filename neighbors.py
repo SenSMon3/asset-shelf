@@ -15,3 +15,9 @@ def fingerprint(text: str) -> int:
 
 def distance(a: int, b: int) -> int:
     return (a ^ b).bit_count()
+
+
+def radius(number: int) -> int:
+    if type(number) is not int or not 0 <= number <= 64:
+        raise ValueError("距离应为 0 到 64 之间的整数")
+    return number
