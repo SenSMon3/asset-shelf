@@ -53,3 +53,17 @@ class Index:
                 current.children[step] = Node(val, [path])
                 return
             current = current.children[step]
+
+
+def walk(index: Index, ph: str, limit: int):
+    val, reach = fingerprint(ph), radius(limit)
+    stack = [index.root] if index.root is not None else []
+    while stack:
+        node = stack.pop()
+        gap = distance(val, node.value)
+        if gap <= reach:
+            for name in node.names:
+                yield gap, name
+        for edge, child in node.children.items():
+            if gap - reach <= edge <= gap + reach:
+                stack.append(child)
