@@ -67,3 +67,7 @@ def walk(index: Index, ph: str, limit: int):
         for edge, child in node.children.items():
             if gap - reach <= edge <= gap + reach:
                 stack.append(child)
+
+
+def search(index: Index, ph: str, limit: int = 6, *, exclude=None):
+    return sorted((d, path) for d, path in walk(index, ph, limit) if path != exclude)
