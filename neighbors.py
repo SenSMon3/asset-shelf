@@ -71,3 +71,10 @@ def walk(index: Index, ph: str, limit: int):
 
 def search(index: Index, ph: str, limit: int = 6, *, exclude=None):
     return sorted((d, path) for d, path in walk(index, ph, limit) if path != exclude)
+
+
+def build(rows) -> Index:
+    index = Index()
+    for row in rows:
+        index.insert(row["path"], row["ph"])
+    return index
