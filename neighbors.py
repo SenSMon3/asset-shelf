@@ -78,3 +78,16 @@ def build(rows) -> Index:
     for row in rows:
         index.insert(row["path"], row["ph"])
     return index
+
+
+def families(rows):
+    groups = defaultdict(list)
+    paths = set()
+    for row in rows:
+        path = row["path"]
+        if path in paths:
+            raise ValueError(f"重复路径 {path}")
+        paths.add(path)
+        groups[row["digest"]].append(row)
+    grouped = [sorted(items, key=lambda r: r["path"]) for items in groups.values()]
+    return sorted(grouped, key=lambda g: g[0]["path"])
