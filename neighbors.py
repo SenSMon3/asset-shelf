@@ -110,3 +110,26 @@ def edges(rows, limit=6):
             yield group[0]["path"], copy["path"], 0, "copy"
     for a, b, gap in closest(groups, limit):
         yield a, b, gap, "similar"
+
+
+def components(pairs):
+    links = defaultdict(set)
+    for a, b, *_ in pairs:
+        if a == b:
+            continue
+        links[a].add(b)
+        links[b].add(a)
+    visited = set()
+    for start in sorted(links):
+        if start in visited:
+            continue
+        stack, found = [start], []
+        visited.add(start)
+        while stack:
+            node = stack.pop()
+            found.append(node)
+            for other in links[node]:
+                if other not in visited:
+                    visited.add(other)
+                    stack.append(other)
+        yield sorted(found)
