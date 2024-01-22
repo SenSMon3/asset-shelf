@@ -101,3 +101,12 @@ def closest(groups, limit=6):
         for gap, path in search(index, row["ph"], limit):
             yield path, row["path"], gap
         index.insert(row["path"], row["ph"])
+
+
+def edges(rows, limit=6):
+    groups = families(rows)
+    for group in groups:
+        for copy in group[1:]:
+            yield group[0]["path"], copy["path"], 0, "copy"
+    for a, b, gap in closest(groups, limit):
+        yield a, b, gap, "similar"
