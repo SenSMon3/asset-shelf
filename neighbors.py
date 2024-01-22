@@ -91,3 +91,13 @@ def families(rows):
         groups[row["digest"]].append(row)
     grouped = [sorted(items, key=lambda r: r["path"]) for items in groups.values()]
     return sorted(grouped, key=lambda g: g[0]["path"])
+
+
+def closest(groups, limit=6):
+    index = Index()
+    radius(limit)
+    for group in groups:
+        row = group[0]
+        for gap, path in search(index, row["ph"], limit):
+            yield path, row["path"], gap
+        index.insert(row["path"], row["ph"])
