@@ -133,3 +133,14 @@ def components(pairs):
                     visited.add(other)
                     stack.append(other)
         yield sorted(found)
+
+
+def review(rows, limit=6):
+    pairs = list(edges(rows, limit))
+    indexed = defaultdict(list)
+    for a, b, gap, kind in pairs:
+        indexed[a].append({"a": a, "b": b, "distance": gap, "kind": kind})
+    return [
+        {"images": group, "links": [link for name in group for link in indexed[name]]}
+        for group in components(pairs)
+    ]
