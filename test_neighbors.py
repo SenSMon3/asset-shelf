@@ -17,3 +17,9 @@ def test_fingerprint():
     for bad in ("", "1" * 15, "1" * 17, "0" * 15 + "z", None):
         with pytest.raises(ValueError):
             n.fingerprint(bad)
+
+
+def test_distance():
+    assert n.distance(17, 17) == 0
+    assert n.distance(1 << 31, 1 << 63) == 2
+    assert n.distance(0, 2**64 - 1) == 64
