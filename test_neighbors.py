@@ -1,0 +1,19 @@
+from pathlib import Path
+from random import Random
+
+import pytest
+
+import neighbors as n
+from catalog import scan
+
+
+def row(name, bits, content=None):
+    return {"path": name, "ph": f"{bits:016x}", "digest": content or name}
+
+
+def test_fingerprint():
+    assert n.fingerprint("000000000000000A") == 10
+    assert n.fingerprint("8" + "0" * 15) == 1 << 63
+    for bad in ("", "1" * 15, "1" * 17, "0" * 15 + "z", None):
+        with pytest.raises(ValueError):
+            n.fingerprint(bad)
