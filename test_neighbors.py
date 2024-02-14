@@ -23,3 +23,10 @@ def test_distance():
     assert n.distance(17, 17) == 0
     assert n.distance(1 << 31, 1 << 63) == 2
     assert n.distance(0, 2**64 - 1) == 64
+
+
+def test_radius():
+    for invalid in (-1, 65, 2.5, True):
+        with pytest.raises(ValueError):
+            n.search(n.Index(), "a" * 16, invalid)
+    assert n.search(n.Index(), "0" * 16, 0) == []
