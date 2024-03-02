@@ -30,3 +30,10 @@ def test_radius():
         with pytest.raises(ValueError):
             n.search(n.Index(), "a" * 16, invalid)
     assert n.search(n.Index(), "0" * 16, 0) == []
+
+
+def test_reinsert():
+    tree = n.build([row("coast.png", 0)])
+    with pytest.raises(ValueError):
+        tree.insert("coast.png", "F" * 16)
+    assert n.search(tree, "0" * 16) == [(0, "coast.png")]
