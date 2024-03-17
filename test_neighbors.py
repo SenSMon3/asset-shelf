@@ -37,3 +37,9 @@ def test_reinsert():
     with pytest.raises(ValueError):
         tree.insert("coast.png", "F" * 16)
     assert n.search(tree, "0" * 16) == [(0, "coast.png")]
+
+
+def test_exclusion():
+    tree = n.build([row("b", 0), row("a", 0), row("c", 1)])
+    assert n.search(tree, "0" * 16, 0, exclude="a") == [(0, "b")]
+    assert n.search(tree, "0" * 16) == [(0, "a"), (0, "b"), (1, "c")]
