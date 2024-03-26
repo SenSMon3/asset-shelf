@@ -43,3 +43,16 @@ def test_exclusion():
     tree = n.build([row("b", 0), row("a", 0), row("c", 1)])
     assert n.search(tree, "0" * 16, 0, exclude="a") == [(0, "b")]
     assert n.search(tree, "0" * 16) == [(0, "a"), (0, "b"), (1, "c")]
+
+
+def test_random_search():
+    rng = Random(17)
+    dataset = [row(str(i), rng.getrandbits(64)) for i in range(250)]
+    tree = n.build(dataset)
+    for limit in [0, 3, 6, 12, 24, 32, 64]:
+        for q in dataset[::13]:
+            answer = sorted(
+                ((int(q["ph"], 16) ^ int(r["ph"], 16)).bit_count(), r["path"])
+                for r in dataset
+            )
+            assert n.search(tree, q["ph"], limit) == [x for x in answer if x[0] <= limit]
