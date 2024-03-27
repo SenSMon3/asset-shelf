@@ -56,3 +56,10 @@ def test_random_search():
                 for r in dataset
             )
             assert n.search(tree, q["ph"], limit) == [x for x in answer if x[0] <= limit]
+
+
+def test_neighborhood():
+    tree = n.build(row(str(i), i) for i in range(256))
+    for i in range(256):
+        result = n.search(tree, f"{i:016x}", 1)
+        assert len(result) == 9 and result[0] == (0, str(i))
