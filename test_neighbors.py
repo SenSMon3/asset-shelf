@@ -63,3 +63,9 @@ def test_neighborhood():
     for i in range(256):
         result = n.search(tree, f"{i:016x}", 1)
         assert len(result) == 9 and result[0] == (0, str(i))
+
+
+def test_order():
+    data = [row("z", 12, "raw"), row("a", 12, "raw"), row("m", 13)]
+    assert n.review(data) == n.review(reversed(data))
+    assert list(n.closest(n.families(data))) == [("a", "m", 1)]
