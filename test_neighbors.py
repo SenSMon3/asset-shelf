@@ -69,3 +69,9 @@ def test_order():
     data = [row("z", 12, "raw"), row("a", 12, "raw"), row("m", 13)]
     assert n.review(data) == n.review(reversed(data))
     assert list(n.closest(n.families(data))) == [("a", "m", 1)]
+
+
+def test_collision():
+    assert list(n.edges([row("red", 0), row("blue", 0)], 0)) == [
+        ("blue", "red", 0, "similar")
+    ]
