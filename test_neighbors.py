@@ -75,3 +75,10 @@ def test_collision():
     assert list(n.edges([row("red", 0), row("blue", 0)], 0)) == [
         ("blue", "red", 0, "similar")
     ]
+
+
+def test_copies():
+    rows = [row(f"{i:03}", 1, "same") for i in range(100)]
+    pairs = list(n.edges(rows))
+    assert len(pairs) == 99
+    assert all(a == "000" and label == "copy" for a, _, _, label in pairs)
