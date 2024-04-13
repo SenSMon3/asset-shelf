@@ -82,3 +82,8 @@ def test_copies():
     pairs = list(n.edges(rows))
     assert len(pairs) == 99
     assert all(a == "000" and label == "copy" for a, _, _, label in pairs)
+
+
+def test_components():
+    pairs = [("x", "x"), ("c", "b"), ("b", "a"), ("a", "b"), ("e", "f")]
+    assert list(n.components(pairs)) == [["a", "b", "c"], ["e", "f"]]
