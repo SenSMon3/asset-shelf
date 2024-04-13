@@ -87,3 +87,9 @@ def test_copies():
 def test_components():
     pairs = [("x", "x"), ("c", "b"), ("b", "a"), ("a", "b"), ("e", "f")]
     assert list(n.components(pairs)) == [["a", "b", "c"], ["e", "f"]]
+
+
+def test_bridge():
+    g, = n.review([row("a", 0), row("b", 1), row("c", 3)], 1)
+    assert g["images"] == ["a", "b", "c"]
+    assert [(e["a"], e["b"]) for e in g["links"]] == [("a", "b"), ("b", "c")]
