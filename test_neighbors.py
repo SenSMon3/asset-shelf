@@ -93,3 +93,14 @@ def test_bridge():
     g, = n.review([row("a", 0), row("b", 1), row("c", 3)], 1)
     assert g["images"] == ["a", "b", "c"]
     assert [(e["a"], e["b"]) for e in g["links"]] == [("a", "b"), ("b", "c")]
+
+
+def test_example(tmp_path):
+    from catalog import matches
+
+    rows, _, errors = scan(Path(__file__).parent / "examples", tmp_path)
+    assert not errors
+    groups = n.review(rows)
+    assert len(groups) == 2
+    assert {name for g in groups for name in g["images"]} == set(matches(rows))
+    assert sorted(x["kind"] for g in groups for x in g["links"]) == ["copy", "similar"]
