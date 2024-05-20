@@ -29,3 +29,14 @@ def checked_path(name: str) -> str:
     ):
         raise ValueError("清单里有无效路径")
     return name
+
+
+def portable(root: Path, row) -> dict:
+    return {
+        "path": checked_path(relative(root, row["path"])),
+        "size": row["size"],
+        "w": row["w"],
+        "h": row["h"],
+        "digest": row["digest"],
+        "ph": row["ph"],
+    }
