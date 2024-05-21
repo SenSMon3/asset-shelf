@@ -40,3 +40,17 @@ def portable(root: Path, row) -> dict:
         "digest": row["digest"],
         "ph": row["ph"],
     }
+
+
+def validate(row: dict) -> dict:
+    fields = {"path", "w", "h", "size", "digest", "ph"}
+    if not isinstance(row, dict) or set(row) != fields:
+        raise ValueError("不认识这条图片记录")
+    checked_path(row["path"])
+    for key in ("w", "h", "size"):
+        if type(row[key]) is not int or row[key] <= 0:
+            raise ValueError("清单尺寸不正确")
+    if not isinstance(row["digest"], str) or not re.fullmatch("[0-9a-f]{64}", row["digest"]):
+        raise ValueError("文件摘要不正确")
+    neighbors.fingerprint(row["ph"])
+    return row
