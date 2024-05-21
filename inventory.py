@@ -54,3 +54,17 @@ def validate(row: dict) -> dict:
         raise ValueError("文件摘要不正确")
     neighbors.fingerprint(row["ph"])
     return row
+
+
+def canonical(rows):
+    rows = list(rows)
+    seen, copies = set(), {}
+    for item in rows:
+        validate(item)
+        if item["path"] in seen:
+            raise ValueError("清单内有重复路径")
+        seen.add(item["path"])
+        signature = item["size"], item["w"], item["h"]
+        if copies.setdefault(item["digest"], signature) != signature:
+            raise ValueError("同一文件的尺寸不一致")
+    return sorted(rows, key=lambda item: item["path"])
