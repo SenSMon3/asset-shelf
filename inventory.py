@@ -68,3 +68,10 @@ def canonical(rows):
         if copies.setdefault(item["digest"], signature) != signature:
             raise ValueError("同一文件的尺寸不一致")
     return sorted(rows, key=lambda item: item["path"])
+
+
+def snapshot(root: Path) -> dict:
+    with tempfile.TemporaryDirectory() as home:
+        rows, _, skipped = catalog.scan(root, Path(home))
+        files = canonical([portable(root, r) for r in rows])
+    return {"version": 1, "skipped": len(skipped), "files": files}
