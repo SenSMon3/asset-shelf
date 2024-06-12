@@ -75,3 +75,19 @@ def snapshot(root: Path) -> dict:
         rows, _, skipped = catalog.scan(root, Path(home))
         files = canonical([portable(root, r) for r in rows])
     return {"version": 1, "skipped": len(skipped), "files": files}
+
+
+def read(path: Path) -> dict:
+    doc = json.loads(path.read_text("utf-8-sig"))
+    if (
+        not isinstance(doc, dict)
+        or set(doc) != {"version", "skipped", "files"}
+        or type(doc["version"]) is not int
+        or doc["version"] != 1
+        or not isinstance(doc["files"], list)
+        or type(doc["skipped"]) is not int
+        or doc["skipped"] < 0
+    ):
+        raise ValueError("不支持的清单格式")
+    doc["files"] = canonical(doc["files"])
+    return doc
