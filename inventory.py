@@ -91,3 +91,9 @@ def read(path: Path) -> dict:
         raise ValueError("不支持的清单格式")
     doc["files"] = canonical(doc["files"])
     return doc
+
+
+def orientation(row) -> str:
+    if row["w"] == row["h"]:
+        return "square"
+    return "landscape" if row["w"] > row["h"] else "portrait"
