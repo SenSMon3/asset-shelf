@@ -97,3 +97,18 @@ def orientation(row) -> str:
     if row["w"] == row["h"]:
         return "square"
     return "landscape" if row["w"] > row["h"] else "portrait"
+
+
+def summary(document) -> dict:
+    rows = document["files"]
+    groups = neighbors.families(rows)
+    total = sum(r["size"] for r in rows)
+    return {
+        "count": len(rows),
+        "skipped": document["skipped"],
+        "unique": len(groups),
+        "bytes": total,
+        "copy_bytes": total - sum(g[0]["size"] for g in groups),
+        "formats": dict(Counter(PurePosixPath(r["path"]).suffix.lower() for r in rows)),
+        "orientation": dict(Counter(map(orientation, rows))),
+    }
