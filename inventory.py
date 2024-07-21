@@ -112,3 +112,10 @@ def summary(document) -> dict:
         "formats": dict(Counter(PurePosixPath(r["path"]).suffix.lower() for r in rows)),
         "orientation": dict(Counter(map(orientation, rows))),
     }
+
+
+def by_content(rows):
+    mapping = defaultdict(list)
+    for row in rows:
+        mapping[row["digest"]].append(row["path"])
+    return {key: sorted(names) for key, names in mapping.items()}
