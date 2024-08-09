@@ -131,3 +131,24 @@ def moves(missing, added):
         else:
             ambiguous.append({"from": left, "to": right})
     return matched, ambiguous
+
+
+def compare(before, after):
+    previous = {r["path"]: r for r in before["files"]}
+    current = {r["path"]: r for r in after["files"]}
+    missing = previous.keys() - current.keys()
+    added = current.keys() - previous.keys()
+    matched, ambiguous = moves([previous[p] for p in missing], [current[p] for p in added])
+    used_old = {r["from"] for r in matched} | {p for r in ambiguous for p in r["from"]}
+    used_new = {r["to"] for r in matched} | {p for r in ambiguous for p in r["to"]}
+    return {
+        "skipped": [before["skipped"], after["skipped"]],
+        "added": sorted(added - used_new),
+        "missing": sorted(missing - used_old),
+        "changed": sorted(
+            p for p in previous.keys() & current.keys()
+            if previous[p]["digest"] != current[p]["digest"]
+        ),
+        "renamed": matched,
+        "ambiguous": ambiguous,
+    }
