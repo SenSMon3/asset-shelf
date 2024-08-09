@@ -119,3 +119,15 @@ def by_content(rows):
     for row in rows:
         mapping[row["digest"]].append(row["path"])
     return {key: sorted(names) for key, names in mapping.items()}
+
+
+def moves(missing, added):
+    old, new = by_content(missing), by_content(added)
+    matched, ambiguous = [], []
+    for digest in sorted(old.keys() & new.keys()):
+        left, right = old[digest], new[digest]
+        if len(left) == len(right) == 1:
+            matched.append({"from": left[0], "to": right[0]})
+        else:
+            ambiguous.append({"from": left, "to": right})
+    return matched, ambiguous
