@@ -152,3 +152,9 @@ def compare(before, after):
         "renamed": matched,
         "ambiguous": ambiguous,
     }
+
+
+def save(path: Path, data) -> None:
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    with path.open("x", encoding="utf-8", newline="\n") as output:
+        output.write(text)
