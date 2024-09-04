@@ -158,3 +158,38 @@ def save(path: Path, data) -> None:
     text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     with path.open("x", encoding="utf-8", newline="\n") as output:
         output.write(text)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    actions = parser.add_subparsers(dest="action", required=True)
+    create = actions.add_parser("save")
+    create.add_argument("folder", type=Path)
+    create.add_argument("output", type=Path)
+    stats = actions.add_parser("stats")
+    stats.add_argument("file", type=Path)
+    diff = actions.add_parser("diff")
+    diff.add_argument("before", type=Path)
+    diff.add_argument("after", type=Path)
+    review = actions.add_parser("review")
+    review.add_argument("file", type=Path)
+    review.add_argument("--distance", type=int, default=6)
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "save":
+            data = snapshot(args.folder)
+            save(args.output, data)
+            result = summary(data)
+        elif args.action == "stats":
+            result = summary(read(args.file))
+        elif args.action == "diff":
+            result = compare(read(args.before), read(args.after))
+        else:
+            result = neighbors.review(read(args.file)["files"], args.distance)
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
