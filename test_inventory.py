@@ -27,3 +27,10 @@ def test_outside(tmp_path):
     assert inv.relative(root, str(root / "sub" / "a.jpg")) == "sub/a.jpg"
     with pytest.raises(ValueError):
         inv.relative(root, str(tmp_path / "a.jpg"))
+
+
+def test_broken_paths():
+    assert inv.checked_path("草稿/海 报.png") == "草稿/海 报.png"
+    for name in ("", ".", "..", "/ab", "a//b", "z:/a", r"a\b", "a/b/../c", "a\nb", None):
+        with pytest.raises(ValueError):
+            inv.checked_path(name)
