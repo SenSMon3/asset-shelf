@@ -34,3 +34,8 @@ def test_broken_paths():
     for name in ("", ".", "..", "/ab", "a//b", "z:/a", r"a\b", "a/b/../c", "a\nb", None):
         with pytest.raises(ValueError):
             inv.checked_path(name)
+
+
+def test_portable(tmp_path):
+    source = row(str(tmp_path / "海.png"), fav=True, tags="test", meta="camera", stamp="12")
+    assert inv.portable(tmp_path, source) == row("海.png")
