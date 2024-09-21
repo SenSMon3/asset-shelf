@@ -45,3 +45,12 @@ def test_field_validation():
     for fields in ({"size": 0}, {"size": True}, {"digest": "bad"}, {"w": -1}, {"ph": ""}, {"meta": ""}):
         with pytest.raises(ValueError):
             inv.validate({**row("a"), **fields})
+
+
+def test_canonical():
+    a, b = row("a"), row("b")
+    assert inv.canonical(iter([b, a])) == [a, b]
+    with pytest.raises(ValueError, match="重复"):
+        inv.canonical([a, a])
+    with pytest.raises(ValueError, match="尺寸"):
+        inv.canonical([a, {**b, "h": 8}])
