@@ -39,3 +39,9 @@ def test_broken_paths():
 def test_portable(tmp_path):
     source = row(str(tmp_path / "海.png"), fav=True, tags="test", meta="camera", stamp="12")
     assert inv.portable(tmp_path, source) == row("海.png")
+
+
+def test_field_validation():
+    for fields in ({"size": 0}, {"size": True}, {"digest": "bad"}, {"w": -1}, {"ph": ""}, {"meta": ""}):
+        with pytest.raises(ValueError):
+            inv.validate({**row("a"), **fields})
