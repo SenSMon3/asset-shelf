@@ -63,3 +63,11 @@ def test_broken_image(tmp_path):
     assert len(data["files"]) == 1 and data["skipped"] == 1
     assert tmp_path.name not in json.dumps(data)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["no.png", "yes.png"]
+
+
+def test_read(tmp_path):
+    path = tmp_path / "old.json"
+    for data in ([], {}, {**doc(), "version": 2}, {**doc(), "skipped": -1}, {**doc(), "files": {}}):
+        path.write_text(json.dumps(data), "utf8")
+        with pytest.raises(ValueError):
+            inv.read(path)
