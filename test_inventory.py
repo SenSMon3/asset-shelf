@@ -54,3 +54,12 @@ def test_canonical():
         inv.canonical([a, a])
     with pytest.raises(ValueError, match="尺寸"):
         inv.canonical([a, {**b, "h": 8}])
+
+
+def test_broken_image(tmp_path):
+    Image.new("RGB", (32, 24)).save(tmp_path / "yes.png")
+    (tmp_path / "no.png").write_bytes(b"broken")
+    data = inv.snapshot(tmp_path)
+    assert len(data["files"]) == 1 and data["skipped"] == 1
+    assert tmp_path.name not in json.dumps(data)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["no.png", "yes.png"]
