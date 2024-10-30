@@ -71,3 +71,10 @@ def test_read(tmp_path):
         path.write_text(json.dumps(data), "utf8")
         with pytest.raises(ValueError):
             inv.read(path)
+
+
+def test_shapes():
+    data = doc(row("a.PnG"), row("b.png", "b", h=4), row("c.JPG", "c", h=5))
+    summary = inv.summary(data)
+    assert summary["formats"] == {".png": 2, ".jpg": 1}
+    assert summary["orientation"] == {"landscape": 1, "square": 1, "portrait": 1}
