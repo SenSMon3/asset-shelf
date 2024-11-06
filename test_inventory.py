@@ -78,3 +78,10 @@ def test_shapes():
     summary = inv.summary(data)
     assert summary["formats"] == {".png": 2, ".jpg": 1}
     assert summary["orientation"] == {"landscape": 1, "square": 1, "portrait": 1}
+
+
+def test_copy_bytes():
+    data = doc(row("a"), row("b"), row("c"), row("d", "d", size=31))
+    result = inv.summary(data)
+    assert (result["count"], result["unique"]) == (4, 2)
+    assert result["bytes"] == 331 and result["copy_bytes"] == 200
