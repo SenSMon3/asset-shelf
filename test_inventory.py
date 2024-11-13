@@ -85,3 +85,12 @@ def test_copy_bytes():
     result = inv.summary(data)
     assert (result["count"], result["unique"]) == (4, 2)
     assert result["bytes"] == 331 and result["copy_bytes"] == 200
+
+
+def test_compare():
+    old = doc(row("a"), row("x", "b"), row("y", "c"))
+    new = doc(row("z"), row("x", "d"), row("j", "f"))
+    assert inv.compare(old, new) == {
+        "added": ["j"], "missing": ["y"], "changed": ["x"],
+        "renamed": [{"from": "a", "to": "z"}], "ambiguous": [], "skipped": [0, 0],
+    }
