@@ -94,3 +94,9 @@ def test_compare():
         "added": ["j"], "missing": ["y"], "changed": ["x"],
         "renamed": [{"from": "a", "to": "z"}], "ambiguous": [], "skipped": [0, 0],
     }
+
+
+def test_uncertain_moves():
+    result = inv.compare(doc(row("b"), row("a")), doc(row("c")))
+    assert result["ambiguous"] == [{"from": ["a", "b"], "to": ["c"]}]
+    assert not any(result[k] for k in ("renamed", "added", "missing"))
