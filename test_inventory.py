@@ -100,3 +100,12 @@ def test_uncertain_moves():
     result = inv.compare(doc(row("b"), row("a")), doc(row("c")))
     assert result["ambiguous"] == [{"from": ["a", "b"], "to": ["c"]}]
     assert not any(result[k] for k in ("renamed", "added", "missing"))
+
+
+def test_exclusive(tmp_path):
+    path = tmp_path / "sample.json"
+    data = doc(row("草图.png"))
+    inv.save(path, data)
+    with pytest.raises(FileExistsError):
+        inv.save(path, doc())
+    assert inv.read(path) == data
