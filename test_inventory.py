@@ -109,3 +109,16 @@ def test_exclusive(tmp_path):
     with pytest.raises(FileExistsError):
         inv.save(path, doc())
     assert inv.read(path) == data
+
+
+def test_commands(tmp_path, capsys):
+    file = str(tmp_path / "demo.json")
+    inv.main(["save", str(ROOT), file])
+    data = json.loads(capsys.readouterr().out)
+    assert data["count"] == 14 and data["unique"] == 13
+    inv.main(["stats", file])
+    assert json.loads(capsys.readouterr().out) == data
+    inv.main(["review", file])
+    assert len(json.loads(capsys.readouterr().out)) == 2
+    inv.main(["diff", file, file])
+    assert not json.loads(capsys.readouterr().out)["changed"]
