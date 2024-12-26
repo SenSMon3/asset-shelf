@@ -1,0 +1,24 @@
+"""Export a self-contained, read-only contact sheet of matching pictures."""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import io
+import tempfile
+from html import escape
+from pathlib import Path
+
+from PIL import Image
+
+import catalog
+import inventory
+import neighbors
+
+
+def size_text(count: int) -> str:
+    if count < 1024:
+        return f"{count} B"
+    if count < 1024 * 1024:
+        return f"{count / 1024:.1f} KiB"
+    return f"{count / (1024 * 1024):.1f} MiB"
