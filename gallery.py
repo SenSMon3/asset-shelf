@@ -27,3 +27,15 @@ def size_text(count: int) -> str:
 def labels(rows, names=False):
     ordered = sorted(item["path"] for item in rows)
     return {path: path if names else f"图 {i:02d}" for i, path in enumerate(ordered, 1)}
+
+
+def thumbnail(data: bytes, width: int) -> bytes:
+    if not 96 <= width <= 640:
+        raise ValueError("预览边长应在 96 到 640 之间")
+    with Image.open(io.BytesIO(data)) as im:
+        im.thumbnail((width, width), Image.Resampling.LANCZOS)
+        rgb = im.convert("RGB")
+        rgb.info.clear()
+        out = io.BytesIO()
+        rgb.save(out, format="JPEG", quality=87, optimize=True)
+        return out.getvalue()
