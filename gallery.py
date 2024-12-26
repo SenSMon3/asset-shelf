@@ -22,3 +22,8 @@ def size_text(count: int) -> str:
     if count < 1024 * 1024:
         return f"{count / 1024:.1f} KiB"
     return f"{count / (1024 * 1024):.1f} MiB"
+
+
+def labels(rows, names=False):
+    ordered = sorted(item["path"] for item in rows)
+    return {path: path if names else f"图 {i:02d}" for i, path in enumerate(ordered, 1)}
