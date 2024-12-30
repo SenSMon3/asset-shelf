@@ -39,3 +39,12 @@ def thumbnail(data: bytes, width: int) -> bytes:
         out = io.BytesIO()
         rgb.save(out, format="JPEG", quality=87, optimize=True)
         return out.getvalue()
+
+
+def embed(cache: Path, item, width: int) -> str:
+    inventory.validate(item)
+    preview = cache / (item["digest"] + ".jpg")
+    if preview.is_symlink() or not preview.resolve().is_relative_to(cache.resolve()):
+        raise ValueError("缩略图路径无效")
+    raw = thumbnail(preview.read_bytes(), width)
+    return "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")
