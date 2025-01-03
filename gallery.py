@@ -48,3 +48,13 @@ def embed(cache: Path, item, width: int) -> str:
         raise ValueError("缩略图路径无效")
     raw = thumbnail(preview.read_bytes(), width)
     return "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")
+
+
+def card(row, name: str, uri: str) -> str:
+    title = escape(name)
+    dimensions = f"{row['w']} × {row['h']}"
+    return (
+        f'<figure><img src="{escape(uri)}" alt="{title}">'
+        f'<figcaption><b>{title}</b><span>{dimensions} · {size_text(row["size"])}</span>'
+        "</figcaption></figure>"
+    )
