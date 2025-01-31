@@ -64,3 +64,12 @@ def explain(link, captions):
     left, right = (escape(captions[link[k]]) for k in ("a", "b"))
     note = "文件相同" if link["kind"] == "copy" else f"画面相近，指纹相差 {link['distance']} 位"
     return f"<li>{left} 和 {right} <strong>{note}</strong></li>"
+
+
+def panel(number, group, index, captions, pictures):
+    cards = "".join(card(index[p], captions[p], pictures[p]) for p in group["images"])
+    notes = "".join(explain(link, captions) for link in group["links"])
+    return (
+        f'<details open><summary>第 {number} 组 · {len(group["images"])} 张</summary>'
+        f'<div class="grid">{cards}</div><ul>{notes}</ul></details>'
+    )
