@@ -73,3 +73,26 @@ def panel(number, group, index, captions, pictures):
         f'<details open><summary>第 {number} 组 · {len(group["images"])} 张</summary>'
         f'<div class="grid">{cards}</div><ul>{notes}</ul></details>'
     )
+
+
+STYLE = """
+* { box-sizing:border-box }
+body { margin:0 auto; width:min(94%,980px); padding:36px 0;
+       font:16px/1.6 system-ui,sans-serif; background:#f4f3ef; color:#263535 }
+header { margin:0 0 24px; padding:0 4px }
+small { color:#207563; font-weight:700; letter-spacing:.12em }
+h1 { margin:8px 0 0; font-size:clamp(26px,5vw,42px); letter-spacing:-.04em }
+p, span { color:#526360 }
+p { margin:4px 0 }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px }
+details { background:#fff; border:1px solid #e0e1da; padding:18px; margin:20px 0; border-radius:14px }
+summary { padding:0; font-weight:650; cursor:pointer }
+figure { margin:16px 0 0; min-width:0 }
+img { width:100%; height:clamp(150px,30vw,285px); object-fit:contain; background:#f4f3ef; border-radius:7px }
+figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 10px; margin-top:4px }
+figcaption,li { overflow-wrap:anywhere }
+span, li { font-size:14px }
+strong { font-weight:600; color:#196351 }
+ul { margin:14px 0 0; padding:12px 0 0 22px; border-top:1px solid #e1e7e4 }
+@media print { details { break-inside:avoid } body { background:white; padding:0 } }
+"""
