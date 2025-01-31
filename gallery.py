@@ -58,3 +58,9 @@ def card(row, name: str, uri: str) -> str:
         f'<figcaption><b>{title}</b><span>{dimensions} · {size_text(row["size"])}</span>'
         "</figcaption></figure>"
     )
+
+
+def explain(link, captions):
+    left, right = (escape(captions[link[k]]) for k in ("a", "b"))
+    note = "文件相同" if link["kind"] == "copy" else f"画面相近，指纹相差 {link['distance']} 位"
+    return f"<li>{left} 和 {right} <strong>{note}</strong></li>"
