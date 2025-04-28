@@ -96,3 +96,17 @@ strong { font-weight:600; color:#196351 }
 ul { margin:14px 0 0; padding:12px 0 0 22px; border-top:1px solid #e1e7e4 }
 @media print { details { break-inside:avoid } body { background:white; padding:0 } }
 """
+
+
+def page(total, skipped, sections, limit):
+    count = len(sections)
+    content = "".join(sections) if sections else "<p>没有找到需要复查的图。</p>"
+    return f"""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
+<title>相似图片复查 · Asset Shelf</title><style>{STYLE}</style></head>
+<body><header><small>ASSET SHELF</small><h1>{count} 组图片待复查</h1>
+<p>已读 {total} 张 · 跳过 {skipped} 项 · 指纹最多相差 {limit} 位</p></header>
+<main>{content}</main></body></html>
+"""
