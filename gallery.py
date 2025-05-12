@@ -110,3 +110,17 @@ def page(total, skipped, sections, limit):
 <p>已读 {total} 张 · 跳过 {skipped} 项 · 指纹最多相差 {limit} 位</p></header>
 <main>{content}</main></body></html>
 """
+
+
+def render(rows, cache, skipped=0, *, limit=6, width=480, names=False):
+    neighbors.radius(limit)
+    if not 96 <= width <= 640:
+        raise ValueError("预览边长应在 96 到 640 之间")
+    rows = inventory.canonical(rows)
+    index = {r["path"]: r for r in rows}
+    captions = labels(rows, names)
+    sections = []
+    for i, group in enumerate(neighbors.review(rows, limit), 1):
+        pictures = {p: embed(cache, index[p], width) for p in group["images"]}
+        sections.append(panel(i, group, index, captions, pictures))
+    return page(len(rows), skipped, sections, limit)
