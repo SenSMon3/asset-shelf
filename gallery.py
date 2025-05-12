@@ -124,3 +124,17 @@ def render(rows, cache, skipped=0, *, limit=6, width=480, names=False):
         pictures = {p: embed(cache, index[p], width) for p in group["images"]}
         sections.append(panel(i, group, index, captions, pictures))
     return page(len(rows), skipped, sections, limit)
+
+
+def export(root: Path, output: Path, **options):
+    if output.suffix.lower() != ".html":
+        raise ValueError("输出文件请用 .html")
+    if output.exists() or output.is_symlink():
+        raise FileExistsError("换个文件名，已有文件不会覆盖")
+    with tempfile.TemporaryDirectory() as home:
+        cache = Path(home)
+        rows, _, skipped = catalog.scan(root, cache)
+        clean = [inventory.portable(root, r) for r in rows]
+        result = render(clean, cache, len(skipped), **options)
+    with output.open("x", encoding="utf-8", newline="\n") as target:
+        target.write(result)
