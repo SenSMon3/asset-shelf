@@ -23,3 +23,15 @@ def test_labels():
     assert g.labels(data) == {"a.png": "图 01", "z.png": "图 02"}
     assert g.labels(data, True)["z.png"] == "z.png"
     assert data[0]["path"] == "z.png"
+
+
+def test_thumbnail():
+    buf = io.BytesIO()
+    text = PngImagePlugin.PngInfo()
+    text.add_text("note", "unshared note")
+    Image.new("RGBA", (400, 200)).save(buf, format="PNG", pnginfo=text)
+    result = g.thumbnail(buf.getvalue(), 160)
+    assert b"unshared note" not in result
+    with Image.open(io.BytesIO(result)) as im:
+        assert im.size == (160, 80) and im.format == "JPEG"
+        assert not im.getexif()
