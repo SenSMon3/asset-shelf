@@ -138,3 +138,21 @@ def export(root: Path, output: Path, **options):
         result = render(clean, cache, len(skipped), **options)
     with output.open("x", encoding="utf-8", newline="\n") as target:
         target.write(result)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--names", action="store_true", help="显示相对路径")
+    parser.add_argument("--width", type=int, default=480)
+    parser.add_argument("--distance", type=int, default=6)
+    args = parser.parse_args(argv)
+    try:
+        export(args.folder, args.output, limit=args.distance, width=args.width, names=args.names)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
