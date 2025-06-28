@@ -35,3 +35,9 @@ def test_thumbnail():
     with Image.open(io.BytesIO(result)) as im:
         assert im.size == (160, 80) and im.format == "JPEG"
         assert not im.getexif()
+
+
+def test_invalid_cache_key(tmp_path):
+    item = {"path": "a.png", "w": 2, "h": 2, "size": 50, "digest": "../abc", "ph": "0" * 16}
+    with pytest.raises(ValueError, match="摘要"):
+        g.embed(tmp_path, item, 200)
