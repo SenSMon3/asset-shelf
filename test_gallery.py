@@ -41,3 +41,11 @@ def test_invalid_cache_key(tmp_path):
     item = {"path": "a.png", "w": 2, "h": 2, "size": 50, "digest": "../abc", "ph": "0" * 16}
     with pytest.raises(ValueError, match="摘要"):
         g.embed(tmp_path, item, 200)
+
+
+def test_card():
+    title = '"<tag>&'
+    view = g.card({"w": 192, "h": 108, "size": 1500}, title, "data:")
+    assert title not in view
+    assert view.count("&quot;&lt;tag&gt;&amp;") == 2
+    assert "192 × 108" in view
