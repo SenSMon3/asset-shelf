@@ -49,3 +49,9 @@ def test_card():
     assert title not in view
     assert view.count("&quot;&lt;tag&gt;&amp;") == 2
     assert "192 × 108" in view
+
+
+def test_notes():
+    info = {"a": "a", "b": "b", "distance": 0, "kind": "similar"}
+    text = g.explain(info, {"a": "A&B", "b": "B"})
+    assert "A&amp;B" in text and "相差 0 位" in text and "文件相同" not in text
