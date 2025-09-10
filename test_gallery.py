@@ -61,3 +61,9 @@ def test_empty(tmp_path):
     page = g.render([], tmp_path, 3)
     assert "跳过 3 项" in page and "没有找到" in page
     assert "<img " not in page
+
+
+def test_limits(tmp_path):
+    for opts in ({"width": 95}, {"width": 641}, {"limit": 65}):
+        with pytest.raises(ValueError):
+            g.render([], tmp_path, **opts)
