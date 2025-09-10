@@ -55,3 +55,9 @@ def test_notes():
     info = {"a": "a", "b": "b", "distance": 0, "kind": "similar"}
     text = g.explain(info, {"a": "A&B", "b": "B"})
     assert "A&amp;B" in text and "相差 0 位" in text and "文件相同" not in text
+
+
+def test_empty(tmp_path):
+    page = g.render([], tmp_path, 3)
+    assert "跳过 3 项" in page and "没有找到" in page
+    assert "<img " not in page
