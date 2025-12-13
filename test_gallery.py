@@ -67,3 +67,16 @@ def test_limits(tmp_path):
     for opts in ({"width": 95}, {"width": 641}, {"limit": 65}):
         with pytest.raises(ValueError):
             g.render([], tmp_path, **opts)
+
+
+def test_images(tmp_path):
+    out = tmp_path / "review.html"
+    g.export(ROOT, out, width=120)
+    html = out.read_text("utf8")
+    images = re.findall(r'src="data:image/jpeg;base64,([^"]+)"', html)
+    assert len(images) == 4 and html.count("<details open>") == 2
+    for image in images:
+        with Image.open(io.BytesIO(base64.b64decode(image, validate=True))) as im:
+            assert max(im.size) <= 120
+            im.verify()
+    assert "http:" not in html and "https:" not in html and "<script" not in html
