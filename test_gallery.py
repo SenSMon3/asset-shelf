@@ -80,3 +80,12 @@ def test_images(tmp_path):
             assert max(im.size) <= 120
             im.verify()
     assert "http:" not in html and "https:" not in html and "<script" not in html
+
+
+def test_private(tmp_path):
+    out = tmp_path / "a.html"
+    g.export(ROOT, out)
+    html = out.read_text("utf8")
+    assert "afterglow" not in html and "tidepool" not in html
+    assert str(ROOT) not in html
+    assert not re.search(r"[0-9a-f]{64}", html)
