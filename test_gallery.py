@@ -89,3 +89,13 @@ def test_private(tmp_path):
     assert "afterglow" not in html and "tidepool" not in html
     assert str(ROOT) not in html
     assert not re.search(r"[0-9a-f]{64}", html)
+
+
+def test_output(tmp_path):
+    out = tmp_path / "test.html"
+    out.write_text("saved", "utf8")
+    with pytest.raises(FileExistsError):
+        g.export(ROOT, out)
+    assert out.read_text("utf8") == "saved"
+    with pytest.raises(ValueError):
+        g.export(ROOT, tmp_path / "index.png")
