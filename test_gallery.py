@@ -99,3 +99,11 @@ def test_output(tmp_path):
     assert out.read_text("utf8") == "saved"
     with pytest.raises(ValueError):
         g.export(ROOT, tmp_path / "index.png")
+
+
+def test_cli(tmp_path):
+    out = tmp_path / "with-names.html"
+    g.main([str(ROOT), str(out), "--names", "--distance", "6"])
+    html = out.read_text("utf8")
+    assert "exports/afterglow-copy.png" in html and "tidepool.png" in html
+    assert ROOT.parent.name not in html
