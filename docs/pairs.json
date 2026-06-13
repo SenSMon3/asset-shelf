@@ -1,0 +1,30 @@
+[
+  {
+    "images": [
+      "afterglow.png",
+      "exports/afterglow-copy.png"
+    ],
+    "links": [
+      {
+        "a": "afterglow.png",
+        "b": "exports/afterglow-copy.png",
+        "distance": 0,
+        "kind": "copy"
+      }
+    ]
+  },
+  {
+    "images": [
+      "exports/tidepool-small.jpg",
+      "tidepool.png"
+    ],
+    "links": [
+      {
+        "a": "exports/tidepool-small.jpg",
+        "b": "tidepool.png",
+        "distance": 0,
+        "kind": "similar"
+      }
+    ]
+  }
+]
