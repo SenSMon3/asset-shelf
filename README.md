@@ -2,11 +2,11 @@
 
 A PySide6 image browser for finding copies, resized exports and near duplicates.
 
-The JPEG is half the width of the PNG and takes up more space on disk. Both have the same perceptual hash.
+[Compare files from the command line](#compare-two-snapshots) · [Sample contact sheet](docs/review.html)
 
 ![The original sailboat PNG next to a half-size JPEG](docs/compare.png)
 
-## Try the sample folder
+## Browse a folder
 
 Use Python 3.12 or 3.13.
 
@@ -21,11 +21,11 @@ The app opens [14 sample images](examples). Click **重复与相似** to narrow 
 
 To open your own folder, use **打开文件夹** or run `python shelf.py "D:/Pictures"`. Search by filename, tag or dimensions. Ctrl-click to select several images and export copies. Existing filenames are skipped.
 
-## How close is close enough?
+## Compare two snapshots
 
-SHA-256 catches exact copies. For the rest, the default cutoff is six differing bits in a 64-bit pHash. Flat backgrounds can produce some spectacular false positives. The app leaves the originals alone.
+SHA-256 catches exact copies. For the rest, the default cutoff is six differing bits in a 64-bit pHash. A flat background can make different images look alike to the hash. Review the pairs before removing anything. The browser leaves originals in place.
 
-The command-line review uses a BK-tree. A group can contain A, B and C even when only A–B and B–C are close. The [pair list](docs/pairs.json) shows the direct matches and their distances.
+The command-line review uses a BK-tree. A group can contain A, B and C even when only A–B and B–C are close. The [pair list](docs/pairs.json) shows the direct matches and their distances. The two sailboats above have a distance of zero even though one is a half-size JPEG.
 
 ~~~sh
 python inventory.py save examples before.json
